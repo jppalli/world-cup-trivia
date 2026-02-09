@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World Cup Trivia Gacha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { 
+            background: #0a0a1a; 
+            overflow: hidden; 
+            width: 100%; 
+            height: 100%; 
+        }
+        #game-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas { 
+            image-rendering: pixelated; 
+            image-rendering: crisp-edges; 
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    <script src="https://pixijs.download/v7.3.2/pixi.min.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/rarities.js"></script>
+    <script src="js/pixelart.js"></script>
+    <script src="js/gacha.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

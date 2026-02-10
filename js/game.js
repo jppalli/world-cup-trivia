@@ -725,31 +725,51 @@ function buildGacha() {
             animateBallCrack(ball, reward);
         });
 
-        // Odds
-        const odds = makeText(
-            'Common 50%  Rare 30%  Epic 15%  Legendary 5%',
-            7, 0x555555
-        );
-        odds.anchor.set(0.5);
-        odds.x = APP_WIDTH / 2;
-        odds.y = 440;
-        gachaScene.addChild(odds);
+        // Rarity distribution display - bigger with colors and percentages
+        const oddsY = 430;
+        const oddsSpacing = 100;
+        const oddsStartX = APP_WIDTH / 2 - 190;
+        
+        const commonText = makeText('COMMON\n50%', 9, RARITY.COMMON.color);
+        commonText.anchor.set(0.5);
+        commonText.x = oddsStartX;
+        commonText.y = oddsY;
+        gachaScene.addChild(commonText);
+        
+        const rareText = makeText('RARE\n30%', 9, RARITY.RARE.color);
+        rareText.anchor.set(0.5);
+        rareText.x = oddsStartX + oddsSpacing;
+        rareText.y = oddsY;
+        gachaScene.addChild(rareText);
+        
+        const epicText = makeText('EPIC\n15%', 9, RARITY.EPIC.color);
+        epicText.anchor.set(0.5);
+        epicText.x = oddsStartX + oddsSpacing * 2;
+        epicText.y = oddsY;
+        gachaScene.addChild(epicText);
+        
+        const legendaryText = makeText('LEGENDARY\n5%', 9, RARITY.LEGENDARY.color);
+        legendaryText.anchor.set(0.5);
+        legendaryText.x = oddsStartX + oddsSpacing * 3 + 20;
+        legendaryText.y = oddsY;
+        gachaScene.addChild(legendaryText);
     } else {
         const done = makeText('No more rolls!', 18, 0x888888);
         done.anchor.set(0.5);
         done.x = APP_WIDTH / 2;
         done.y = 250;
         gachaScene.addChild(done);
+
+        // Only show buttons when no rolls left
+        const playBtn = makeButton('PLAY AGAIN', APP_WIDTH / 2 - 110, 480, 220, 45, 0x27ae60, () => startTrivia());
+        gachaScene.addChild(playBtn);
+
+        const menuBtn = makeButton('MENU', APP_WIDTH / 2 - 50, 540, 100, 30, 0x444444, () => {
+            buildMenu();
+            showScene('menu');
+        });
+        gachaScene.addChild(menuBtn);
     }
-
-    const playBtn = makeButton('PLAY AGAIN', APP_WIDTH / 2 - 110, 480, 220, 45, 0x27ae60, () => startTrivia());
-    gachaScene.addChild(playBtn);
-
-    const menuBtn = makeButton('MENU', APP_WIDTH / 2 - 50, 540, 100, 30, 0x444444, () => {
-        buildMenu();
-        showScene('menu');
-    });
-    gachaScene.addChild(menuBtn);
 }
 
 // Animate the ball cracking open
@@ -874,27 +894,30 @@ function animateBallCrack(ball, reward) {
                 flash.endFill();
                 gachaScene.addChild(flash);
 
-                // Explosion particles - multiple types
-                // Large chunks
-                for (let i = 0; i < 12; i++) {
-                    const angle = (Math.PI * 2 / 12) * i + Math.random() * 0.3;
+                // Explosion particles - ball pieces flying outward
+                // Large chunks (black and white like soccer ball)
+                for (let i = 0; i < 16; i++) {
+                    const angle = (Math.PI * 2 / 16) * i;
                     const chunk = new PIXI.Graphics();
                     chunk.beginFill(i % 2 === 0 ? 0xFFFFFF : 0x222222);
-                    chunk.drawRect(0, 0, 8 + Math.random() * 6, 8 + Math.random() * 6);
+                    chunk.drawRect(-4, -4, 8 + Math.random() * 4, 8 + Math.random() * 4);
                     chunk.endFill();
                     chunk.x = ball.x;
                     chunk.y = ball.y;
-                    chunk._vx = Math.cos(angle) * (5 + Math.random() * 3);
-                    chunk._vy = Math.sin(angle) * (5 + Math.random() * 3);
+                    const speed = 4 + Math.random() * 4;
+                    chunk._vx = Math.cos(angle) * speed;
+                    chunk._vy = Math.sin(angle) * speed;
                     chunk._life = 1;
                     chunk._rot = (Math.random() - 0.5) * 0.3;
                     gachaScene.addChild(chunk);
                     const cTick = () => {
                         chunk.x += chunk._vx;
                         chunk.y += chunk._vy;
-                        chunk._vy += 0.15;
+                        // Slow down over time (no gravity)
+                        chunk._vx *= 0.96;
+                        chunk._vy *= 0.96;
                         chunk.rotation += chunk._rot;
-                        chunk._life -= 0.02;
+                        chunk._life -= 0.025;
                         chunk.alpha = chunk._life;
                         if (chunk._life <= 0) {
                             app.ticker.remove(cTick);
@@ -904,26 +927,28 @@ function animateBallCrack(ball, reward) {
                     app.ticker.add(cTick);
                 }
 
-                // Small sparkles
-                for (let i = 0; i < 25; i++) {
-                    const angle = Math.random() * Math.PI * 2;
+                // Small sparkles - radiate outward evenly
+                for (let i = 0; i < 20; i++) {
+                    const angle = (Math.PI * 2 / 20) * i + Math.random() * 0.2;
                     const sparkle = new PIXI.Graphics();
                     const sColor = [rarityData.color, 0xFFFFFF, 0xFFD700][Math.floor(Math.random() * 3)];
                     sparkle.beginFill(sColor);
-                    sparkle.drawRect(0, 0, 3, 3);
+                    sparkle.drawRect(-1, -1, 3, 3);
                     sparkle.endFill();
                     sparkle.x = ball.x;
                     sparkle.y = ball.y;
-                    sparkle._vx = Math.cos(angle) * (2 + Math.random() * 6);
-                    sparkle._vy = Math.sin(angle) * (2 + Math.random() * 6);
+                    const speed = 3 + Math.random() * 5;
+                    sparkle._vx = Math.cos(angle) * speed;
+                    sparkle._vy = Math.sin(angle) * speed;
                     sparkle._life = 1;
                     gachaScene.addChild(sparkle);
                     const spTick = () => {
                         sparkle.x += sparkle._vx;
                         sparkle.y += sparkle._vy;
-                        sparkle._vy += 0.08;
-                        sparkle._vx *= 0.98;
-                        sparkle._life -= 0.025;
+                        // Slow down, no gravity
+                        sparkle._vx *= 0.95;
+                        sparkle._vy *= 0.95;
+                        sparkle._life -= 0.03;
                         sparkle.alpha = sparkle._life;
                         if (sparkle._life <= 0) {
                             app.ticker.remove(spTick);
